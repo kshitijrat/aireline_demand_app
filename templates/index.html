@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Airline Booking Market Demand</title>
+
+  <!-- Bootstrap CSS CDN -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
+
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <style>
+    body {
+      background: #f9fafb;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+    header {
+      padding: 1rem 0;
+      background-color: #0d6efd;
+      color: white;
+      text-align: center;
+      margin-bottom: 2rem;
+      box-shadow: 0 2px 6px rgb(13 110 253 / 0.3);
+    }
+    .container {
+      max-width: 900px;
+    }
+    .chart-container {
+      background: white;
+      padding: 1.5rem;
+      border-radius: 8px;
+      box-shadow: 0 0 8px rgb(0 0 0 / 0.1);
+      margin-bottom: 2rem;
+    }
+    table {
+      background: white;
+      box-shadow: 0 0 8px rgb(0 0 0 / 0.1);
+      border-radius: 8px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Airline Booking Market Demand Dashboard</h1>
+    <p>Live Flight Counts by Origin Country (Top 10)</p>
+  </header>
+
+  <main class="container">
+    <div class="chart-container">
+      <canvas id="flightsChart" width="800" height="400"></canvas>
+    </div>
+
+    <h3 class="mb-3">Flight Counts Table</h3>
+    <table class="table table-striped table-hover">
+      <thead class="table-primary">
+        <tr>
+          <th>Country</th>
+          <th>Number of Flights</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for country, count in top_countries %}
+        <tr>
+          <td>{{ country }}</td>
+          <td>{{ count }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </main>
+
+  <script>
+    const ctx = document.getElementById('flightsChart').getContext('2d');
+    const countriesData = {{ countries | tojson }};
+    const flightCounts = {{ counts | tojson | safe }};
+
+    new Chart(ctx, {
+      type: 'bar',
+      data: {
+        labels: countriesData,
+        datasets: [{
+          label: 'Number of Flights',
+          data: flightCounts,
+          backgroundColor: 'rgba(13, 110, 253, 0.7)',
+          borderColor: 'rgba(13, 110, 253, 1)',
+          borderWidth: 1,
+          borderRadius: 5
+        }]
+      },
+      options: {
+        responsive: true,
+        scales: {
+          y: {
+            beginAtZero: true,
+            ticks: {
+              stepSize: 1
+            }
+          }
+        },
+        plugins: {
+          legend: { display: false }
+        }
+      }
+    });
+  </script>
+
+  <!-- Bootstrap JS Bundle (Popper + Bootstrap) -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
